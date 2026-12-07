@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>5th Grade: Cyber-Bot 12×12 Arena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+    input {
+      user-select: text;
+    }
+  </style>
+</head>
+<body class="bg-emerald-50 min-h-screen font-sans text-slate-800">
+
+  <div id="app" class="max-w-5xl mx-auto p-3 md:p-6"></div>
+
+  <script>
+    // ==================== GOOGLE FORM CONNECTION (2 COLUMNS) ====================
+    const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeV9UY8q7MGy4hrPrz8S4guh5sr3gMSBWGj2oFe1a24Z3nEXA/formResponse";
+    const ENTRY_GRADE = "entry.698645312";
+    const ENTRY_STARS = "entry.463989325";
+
+    const REQUIRED_GRADE = 5;
+    const ACTIVITY_SLUG = "5-cyber-grid";
+    const STATION_TITLE = "Cyber-Bot 12×12 Arena";
+    const CLASS_DIRECTORY = {
+      "5a5a": { classCode: "5a5a", className: "5th Grade A", formLabel: "5A", grade: 5 },
+      "5b5b": { classCode: "5b5b", className: "5th Grade B", formLabel: "5B", grade: 5 },
+      "5c5c": { classCode: "5c5c", className: "5th Grade C", formLabel: "5C", grade: 5 }
+    };
+    const ALLOWED_CODES = Object.keys(CLASS_DIRECTORY);
+
+    // ==================== IPAD / DESKTOP WEB AUDIO ENGINE ====================
+    let audioCtx = null;
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const buffer = audioCtx.createBuffer(1, 1, 22050);
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioCtx.destination);
+        source.start(0);
+      } catch (e) {}
+    }
+
+    window.addEventListener("pointerdown", unlockAudio, { passive: true });
+    window.addEventListener("touchstart", unlockAudio, { passive: true });
+    window.addEventListener("keydown", unlockAudio, { passive: true });
+
+    function playTone(type) {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === "tap") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === "step") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(500, now + 0.08);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === "bonk") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(175, now);
+          osc.frequency.linearRampToValueAtTime(85, now + 0.3);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === "star") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.28, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.09 + 0.22);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.22);
+          });
+        } else if (type === "gameover") {
+          [330, 293.66, 261.63, 196].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sawtooth";
+            o.frequency.setValueAtTime(freq, now + idx * 0.14);
+            g.gain.setValueAtTime(0.22, now + idx * 0.14);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.14 + 0.25);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.14);
+            o.stop(now + idx * 0.14 + 0.25);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // ==================== SILENT GOOGLE FORM SUBMISSION (2 COLUMNS) ====================
+    let formSubmitted = false;
+
+    function submitResultToGoogleForm() {
+      if (formSubmitted || !session) return;
+
+      formSubmitted = true;
+      const classLabel = session.formLabel || (CLASS_DIRECTORY[session.classCode] && CLASS_DIRECTORY[session.classCode].formLabel) || "5A";
+      const formData = new URLSearchParams();
+      formData.append(ENTRY_GRADE, classLabel);
+      formData.append(ENTRY_STARS, String(botState.starsEarned));
+
+      fetch(GOOGLE_FORM_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString()
+      }).catch(err => console.error("Form sync error:", err));
+    }
+
+    // ==================== PER-STUDENT RUN & SESSION STATE (5A, 5B, 5C) ====================
+    function generateRunToken() {
+      return Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    let session = null;
+    try {
+      const saved = localStorage.getItem("csweek_g5_session");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Number(parsed.grade) === REQUIRED_GRADE && ALLOWED_CODES.includes(parsed.classCode)) {
+          const dirEntry = CLASS_DIRECTORY[parsed.classCode];
+          session = {
+            ...dirEntry,
+            sessionToken: parsed.sessionToken || generateRunToken()
+          };
+          localStorage.setItem("csweek_g5_session", JSON.stringify(session));
+        } else {
+          localStorage.removeItem("csweek_g5_session");
+        }
+      }
+    } catch (e) {}
+
+    function attemptStorageKey(code) {
+      return `csweek_${ACTIVITY_SLUG}_attempt_${String(code || "").toLowerCase()}`;
+    }
+
+    function loadClassAttempt(code) {
+      const clean = String(code || "").toLowerCase();
+      try {
+        return JSON.parse(localStorage.getItem(attemptStorageKey(clean)) || "null");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function persistAttempt() {
+      if (!session || !session.classCode) return;
+      try {
+        localStorage.setItem(attemptStorageKey(session.classCode), JSON.stringify({
+          sessionToken: session.sessionToken,
+          lives: botState.lives,
+          starsEarned: botState.starsEarned,
+          levelIdx: botState.levelIdx,
+          gameOver: botState.gameOver,
+          done: botState.done
+        }));
+      } catch (e) {}
+    }
+
+    function recordLevelStar(levelNum) {
+      if (levelNum > botState.starsEarned) {
+        botState.starsEarned = levelNum;
+        persistAttempt();
+      }
+    }
+
+    function switchClass() {
+      if (!formSubmitted && botState.starsEarned > 0) {
+        submitResultToGoogleForm();
+      }
+      persistAttempt();
+      try {
+        localStorage.removeItem("csweek_g5_session");
+      } catch (e) {}
+      session = null;
+      formSubmitted = false;
+      renderApp();
+    }
+
+    // ==================== 3 PROGRESSIVE 12x12 MAZE LEVELS ====================
+    const MAZE_LEVELS = [
+      {
+        title: "Level 1 (Medium): Firewall Perimeter",
+        hint: "Program the robot to navigate the 12×12 firewall perimeter and reach the 🔋 Battery!",
+        start: [1, 1],
+        goal: [8, 9],
+        maxCommands: 32,
+        walls: [
+          [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[0,11],
+          [11,0],[11,1],[11,2],[11,3],[11,4],[11,5],[11,6],[11,7],[11,8],[11,9],[11,10],[11,11],
+          [1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],
+          [1,11],[2,11],[3,11],[4,11],[5,11],[6,11],[7,11],[8,11],[9,11],[10,11],
+          [2,2],[2,3],[2,4],[2,5],[2,6],[2,7],
+          [4,4],[4,5],[4,6],[4,7],[4,8],[4,9],
+          [6,2],[6,3],[6,4],[6,5],[6,6],[6,7],
+          [8,4],[8,5],[8,6],[8,7],[8,8],
+          [9,2],[10,2]
+        ]
+      },
+      {
+        title: "Level 2 (Medium-Hard): Data Spire Switchback",
+        hint: "Weave around the central security barriers—watch your step limit!",
+        start: [10, 1],
+        goal: [2, 10],
+        maxCommands: 36,
+        walls: [
+          [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[0,11],
+          [11,0],[11,1],[11,2],[11,3],[11,4],[11,5],[11,6],[11,7],[11,8],[11,9],[11,10],[11,11],
+          [1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],
+          [1,11],[2,11],[3,11],[4,11],[5,11],[6,11],[7,11],[8,11],[9,11],[10,11],
+          [8,1],[8,2],[8,3],[8,4],[8,5],[8,6],[8,7],[8,8],
+          [6,3],[6,4],[6,5],[6,6],[6,7],[6,8],[6,9],[6,10],
+          [4,1],[4,2],[4,3],[4,4],[4,5],[4,6],[4,7],[4,8],
+          [2,3],[2,4],[2,5],[2,6],[2,7],[2,8]
+        ]
+      },
+      {
+        title: "Level 3 (Hard): Mainframe Spiral Vault",
+        hint: "Trace the cyber-spiral to the center core without hitting a single red firewall!",
+        start: [1, 1],
+        goal: [6, 5],
+        maxCommands: 44,
+        walls: [
+          [0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[0,11],
+          [11,0],[11,1],[11,2],[11,3],[11,4],[11,5],[11,6],[11,7],[11,8],[11,9],[11,10],[11,11],
+          [1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],
+          [1,11],[2,11],[3,11],[4,11],[5,11],[6,11],[7,11],[8,11],[9,11],[10,11],
+          [2,2],[2,3],[2,4],[2,5],[2,6],[2,7],[2,8],[2,9],
+          [3,9],[4,9],[5,9],[6,9],[7,9],[8,9],[9,9],
+          [9,2],[9,3],[9,4],[9,5],[9,6],[9,7],[9,8],
+          [4,2],[5,2],[6,2],[7,2],[8,2],
+          [4,3],[4,4],[4,5],[4,6],[4,7],
+          [5,7],[6,7],[7,7],
+          [7,4],[7,5],[7,6]
+        ]
+      }
+    ];
+
+    const initialAttempt = session ? loadClassAttempt(session.classCode) : null;
+    if (session && initialAttempt && initialAttempt.sessionToken) {
+      session.sessionToken = initialAttempt.sessionToken;
+      try {
+        localStorage.setItem("csweek_g5_session", JSON.stringify(session));
+      } catch (e) {}
+    }
+
+    let botState = {
+      levelIdx: initialAttempt ? initialAttempt.levelIdx : 0,
+      lives: initialAttempt ? initialAttempt.lives : 3,
+      starsEarned: initialAttempt ? initialAttempt.starsEarned : 0,
+      pos: [1, 1],
+      queue: [],
+      running: false,
+      showingGuide: !initialAttempt,
+      feedback: null,
+      done: initialAttempt ? initialAttempt.done : false,
+      gameOver: initialAttempt ? initialAttempt.gameOver : false
+    };
+
+    function initLevel(idx) {
+      botState.levelIdx = idx;
+      botState.pos = [...MAZE_LEVELS[idx].start];
+      botState.queue = [];
+      botState.running = false;
+      botState.feedback = null;
+      persistAttempt();
+      renderMaze();
+    }
+
+    function beginFromGuide() {
+      playTone("tap");
+      botState.showingGuide = false;
+      initLevel(botState.levelIdx);
+    }
+
+    function openGuideModal() {
+      if (botState.running) return;
+      botState.showingGuide = true;
+      renderVisualGuide();
+    }
+
+    function addMove(dir) {
+      if (botState.running || botState.gameOver || botState.done) return;
+      const lvl = MAZE_LEVELS[botState.levelIdx];
+      if (botState.queue.length >= lvl.maxCommands) {
+        playTone("bonk");
+        botState.feedback = {
+          ok: false,
+          text: `⚠️ Command limit reached (${lvl.maxCommands} max)! Press RUN or Undo.`
+        };
+        renderMaze();
+        return;
+      }
+      playTone("tap");
+      botState.queue.push(dir);
+      botState.feedback = null;
+      renderMaze();
+    }
+
+    function undoMove() {
+      if (botState.running || botState.queue.length === 0) return;
+      playTone("tap");
+      botState.queue.pop();
+      botState.feedback = null;
+      renderMaze();
+    }
+
+    function clearQueue() {
+      if (botState.running) return;
+      playTone("tap");
+      botState.queue = [];
+      botState.pos = [...MAZE_LEVELS[botState.levelIdx].start];
+      botState.feedback = null;
+      renderMaze();
+    }
+
+    function computePreviewCells() {
+      const lvl = MAZE_LEVELS[botState.levelIdx];
+      let r = lvl.start[0];
+      let c = lvl.start[1];
+      const visited = new Set();
+      for (const dir of botState.queue) {
+        if (dir === "UP") r--;
+        if (dir === "DOWN") r++;
+        if (dir === "LEFT") c--;
+        if (dir === "RIGHT") c++;
+        if (r < 0 || r > 11 || c < 0 || c > 11) break;
+        if (lvl.walls.some(w => w[0] === r && w[1] === c)) break;
+        visited.add(`${r},${c}`);
+      }
+      return visited;
+    }
+
+    async function runProgram() {
+      if (botState.running || botState.queue.length === 0 || botState.gameOver || botState.done) return;
+      botState.running = true;
+      botState.feedback = null;
+      const lvl = MAZE_LEVELS[botState.levelIdx];
+      botState.pos = [...lvl.start];
+      renderMaze();
+
+      for (let i = 0; i < botState.queue.length; i++) {
+        await new Promise(r => setTimeout(r, 230));
+        const dir = botState.queue[i];
+        let [r, c] = botState.pos;
+        if (dir === "UP") r--;
+        if (dir === "DOWN") r++;
+        if (dir === "LEFT") c--;
+        if (dir === "RIGHT") c++;
+
+        const hitWall = r < 0 || r > 11 || c < 0 || c > 11 || lvl.walls.some(w => w[0] === r && w[1] === c);
+        if (hitWall) {
+          botState.lives = Math.max(0, botState.lives - 1);
+          botState.running = false;
+          persistAttempt();
+
+          if (botState.lives <= 0) {
+            playTone("gameover");
+            botState.gameOver = true;
+            persistAttempt();
+            submitResultToGoogleForm();
+            renderMaze();
+            return;
+          }
+
+          playTone("bonk");
+          botState.feedback = {
+            ok: false,
+            text: `💥 Crashed into a firewall! (-1 ❤️ | ${botState.lives} ${botState.lives === 1 ? "life" : "lives"} left — Adjust your path and try again!)`
+          };
+          botState.pos = [...lvl.start];
+          renderMaze();
+          return;
+        }
+
+        playTone("step");
+        botState.pos = [r, c];
+        renderMaze();
+
+        if (r === lvl.goal[0] && c === lvl.goal[1]) {
+          botState.running = false;
+          recordLevelStar(botState.levelIdx + 1);
+
+          if (botState.levelIdx < MAZE_LEVELS.length - 1) {
+            playTone("star");
+            botState.feedback = { ok: true, text: "⭐ Battery Reached! Star Earned! Loading next 12×12 sector..." };
+            renderMaze();
+            setTimeout(() => initLevel(botState.levelIdx + 1), 1600);
+          } else {
+            playTone("star");
+            botState.done = true;
+            persistAttempt();
+            submitResultToGoogleForm();
+            renderMaze();
+          }
+          return;
+        }
+      }
+
+      botState.lives = Math.max(0, botState.lives - 1);
+      botState.running = false;
+      persistAttempt();
+
+      if (botState.lives <= 0) {
+        playTone("gameover");
+        botState.gameOver = true;
+        persistAttempt();
+        submitResultToGoogleForm();
+        renderMaze();
+        return;
+      }
+
+      playTone("bonk");
+      botState.feedback = {
+        ok: false,
+        text: `🔋 Stopped short of the battery! (-1 ❤️ | ${botState.lives} ${botState.lives === 1 ? "life" : "lives"} left — Add more steps!)`
+      };
+      botState.pos = [...lvl.start];
+      renderMaze();
+    }
+
+    function renderTopBar(showRulesBtn = false) {
+      const starIcons = [1, 2, 3].map(n =>
+        `<span class="text-xl md:text-2xl ${n <= botState.starsEarned ? 'opacity-100 scale-110' : 'opacity-25 grayscale'} transition">⭐</span>`
+      ).join("");
+
+      const heartIcons = [1, 2, 3].map(n =>
+        `<span class="text-xl md:text-2xl transition">${n <= botState.lives ? '❤️' : '🖤'}</span>`
+      ).join("");
+
+      const rulesButton = showRulesBtn
+        ? `<button type="button" tabindex="-1" onclick="openGuideModal()" class="text-xs font-extrabold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-lg border border-emerald-300">❓ Rules</button>`
+        : "";
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm px-3 md:px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 border-2 border-emerald-200">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
+              ${session.className}
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-0.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-xl" title="Lives Remaining">
+              ${heartIcons}
+            </div>
+            <div class="flex items-center gap-0.5 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl" title="Stars Earned">
+              ${starIcons}
+            </div>
+            ${rulesButton}
+            <button type="button" tabindex="-1" onclick="switchClass()" class="text-xs font-bold text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg border border-slate-200">
+              Exit
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVisualGuide() {
+      document.getElementById("app").innerHTML = `
+        ${renderTopBar(false)}
+        <div class="bg-white rounded-3xl shadow-xl p-5 md:p-7 border-4 border-emerald-500">
+          <div class="text-center mb-5">
+            <span class="inline-block bg-amber-100 text-amber-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-1">
+              How To Play • 5th Grade Computational Thinking
+            </span>
+            <h1 class="text-2xl md:text-3xl font-black text-slate-800">🤖 Cyber-Bot 12×12 Arena</h1>
+            <p class="text-slate-600 text-sm md:text-base font-medium mt-1">
+              Program a path across <strong>3 Large 12×12 Arenas</strong> to earn up to <strong>3 Stars ⭐</strong>!
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-3 mb-4 text-center">
+            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4">
+              <div class="text-3xl mb-1">⬆️ ⬇️ ⬅️ ➡️</div>
+              <div class="text-sm font-black text-emerald-950">1. Build Your Path</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Tap the D-Pad arrows to queue steps. Glowing green dots preview your route on the 12×12 grid!</p>
+            </div>
+            <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4">
+              <div class="text-3xl mb-1">▶️ 🤖 ➡️ 🔋</div>
+              <div class="text-sm font-black text-amber-950">2. Press RUN CODE</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Watch your robot execute every step to reach the <strong>🔋 Battery</strong> without touching red firewalls (🧱).</p>
+            </div>
+            <div class="bg-rose-50 border-2 border-rose-400 rounded-2xl p-4">
+              <div class="text-3xl mb-1">❤️ ❤️ ❤️</div>
+              <div class="text-sm font-black text-rose-950">3. Guard Your 3 Hearts</div>
+              <p class="text-xs font-bold text-slate-600 mt-1">Crashing into a wall or stopping short costs <strong>1 Heart ❤️</strong>. You have one single attempt per station!</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-100 border-2 border-slate-300 rounded-2xl p-3 mb-5 text-center text-xs font-bold text-slate-600">
+            📱 <strong>iPad / Touch:</strong> Tap the large on-screen D-Pad buttons! &nbsp;|&nbsp;
+            ⌨️ <strong>Keyboard:</strong> <span class="bg-white px-1.5 py-0.5 rounded border">Arrow Keys / WASD</span> Queue Step, <span class="bg-white px-1.5 py-0.5 rounded border">Backspace</span> Undo, <span class="bg-white px-1.5 py-0.5 rounded border">Enter</span> Run!
+          </div>
+
+          <button type="button" onclick="beginFromGuide()"
+            class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition text-slate-950 font-black text-xl md:text-2xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-600">
+            START LEVEL 1! 🚀
+          </button>
+        </div>
+      `;
+    }
+
+    function renderLoginScreen() {
+      document.getElementById("app").innerHTML = `
+        <div class="min-h-[85vh] flex items-center justify-center">
+          <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-7 border-4 border-amber-400">
+            <div class="text-center mb-6">
+              <div class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                5th Grade A, B & C • Station 2
+              </div>
+              <div class="text-6xl mb-2">🤖</div>
+              <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800">${STATION_TITLE}</h1>
+              <p class="text-slate-600 text-sm font-medium mt-1">Navigate 3 huge 12×12 cyber mazes to earn up to <strong>3 Stars ⭐</strong> with <strong>3 ❤️ Lives</strong>!</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+              <div>
+                <label class="block text-center text-sm font-bold text-slate-700 mb-2">
+                  Enter Your Class Code (5a5a, 5b5b, or 5c5c)
+                </label>
+                <input id="classCodeInput" type="text" placeholder="5a5a" required
+                  class="w-full text-center text-3xl font-extrabold tracking-widest uppercase px-4 py-4 rounded-2xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none" />
+              </div>
+
+              <div id="loginError" class="hidden bg-rose-100 text-rose-700 font-bold text-sm p-3 rounded-xl text-center"></div>
+
+              <button id="loginBtn" type="submit"
+                class="w-full bg-amber-400 hover:bg-amber-500 active:scale-95 transition text-slate-900 font-extrabold text-xl py-4 rounded-2xl shadow-md">
+                Next: How to Play! ➡️
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("loginForm").onsubmit = (e) => {
+        e.preventDefault();
+        playTone("tap");
+        const code = document.getElementById("classCodeInput").value.trim().toLowerCase();
+        const errBox = document.getElementById("loginError");
+
+        if (!code) return;
+        const matchedClass = CLASS_DIRECTORY[code];
+        if (!matchedClass) {
+          playTone("bonk");
+          errBox.textContent = "Access denied! Only 5th Grade A (5a5a), 5th Grade B (5b5b), and 5th Grade C (5c5c) can play.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const localSaved = loadClassAttempt(code);
+        if (localSaved && (localSaved.done || localSaved.gameOver)) {
+          playTone("bonk");
+          errBox.textContent = "You already finished Station 2! Your score has already been recorded.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        formSubmitted = false;
+        const runToken = (localSaved && localSaved.sessionToken)
+          ? localSaved.sessionToken
+          : generateRunToken();
+
+        session = {
+          ...matchedClass,
+          sessionToken: runToken
+        };
+        try {
+          localStorage.setItem("csweek_g5_session", JSON.stringify(session));
+        } catch (err) {}
+
+        if (localSaved) {
+          botState.levelIdx = localSaved.levelIdx;
+          botState.lives = localSaved.lives;
+          botState.starsEarned = localSaved.starsEarned;
+          botState.done = localSaved.done;
+          botState.gameOver = localSaved.gameOver;
+          botState.showingGuide = false;
+          renderApp();
+        } else {
+          botState.levelIdx = 0;
+          botState.lives = 3;
+          botState.starsEarned = 0;
+          botState.done = false;
+          botState.gameOver = false;
+          botState.showingGuide = true;
+          persistAttempt();
+          renderVisualGuide();
+        }
+      };
+    }
+
+    function renderMaze() {
+      const app = document.getElementById("app");
+
+      if (botState.gameOver) {
+        app.innerHTML = renderTopBar(false) + `
+          <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-rose-400 mt-4">
+            <div class="text-6xl mb-3">📱</div>
+            <h2 class="text-3xl font-extrabold text-slate-800">Station 2 Attempt Finished!</h2>
+            <p class="text-slate-600 font-medium mt-2">
+              You earned <strong>${botState.starsEarned} ${botState.starsEarned === 1 ? "star" : "stars"}</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>.
+            </p>
+            <div class="text-4xl my-5 tracking-widest">${"⭐".repeat(botState.starsEarned) || "🤖"}</div>
+            <div class="bg-amber-100 text-amber-950 font-extrabold p-5 rounded-2xl border-2 border-amber-400 text-base md:text-lg">
+              Your earned stars have been sent! Great job completing CS Week!
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (botState.done) {
+        app.innerHTML = renderTopBar(false) + `
+          <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-amber-400 mt-4">
+            <div class="text-6xl mb-3 animate-bounce">🏆</div>
+            <h2 class="text-3xl font-extrabold text-slate-800">Station 2 Complete!</h2>
+            <p class="text-slate-600 font-medium mt-2">
+              You solved all three 12×12 cyber mazes and earned <strong>3 stars</strong> for <span class="text-emerald-700 font-bold">${session.className}</span>!
+            </p>
+            <div class="text-4xl my-5 tracking-widest">⭐⭐⭐</div>
+            <div class="bg-emerald-100 text-emerald-950 font-extrabold p-5 rounded-2xl border-2 border-emerald-400 text-base md:text-lg">
+              All 3 stars have been sent! Great job completing CS Week!
+            </div>
+          </div>`;
+        return;
+      }
+
+      const lvl = MAZE_LEVELS[botState.levelIdx];
+      const previewSet = !botState.running ? computePreviewCells() : new Set();
+
+      let gridHTML = "";
+      for (let r = 0; r < 12; r++) {
+        for (let c = 0; c < 12; c++) {
+          const isBot = botState.pos[0] === r && botState.pos[1] === c;
+          const isGoal = lvl.goal[0] === r && lvl.goal[1] === c;
+          const isWall = lvl.walls.some(w => w[0] === r && w[1] === c);
+          const isPreview = previewSet.has(`${r},${c}`);
+
+          let cellClass = "bg-slate-800 border border-slate-700/80";
+          let content = "";
+
+          if (isWall) {
+            cellClass = "bg-rose-900/90 border border-rose-700";
+            content = `<span class="text-xs md:text-sm">🧱</span>`;
+          } else if (isBot) {
+            cellClass = "bg-amber-400 border-2 border-white shadow-md scale-105 z-10";
+            content = `<span class="text-sm md:text-lg">🤖</span>`;
+          } else if (isGoal) {
+            cellClass = "bg-emerald-400 border-2 border-white animate-pulse";
+            content = `<span class="text-sm md:text-lg">🔋</span>`;
+          } else if (isPreview) {
+            cellClass = "bg-emerald-900/60 border border-emerald-500/60";
+            content = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>`;
+          }
+
+          gridHTML += `<div class="aspect-square rounded-md flex items-center justify-center ${cellClass} transition-all">${content}</div>`;
+        }
+      }
+
+      const arrowIcons = { UP: "⬆️", DOWN: "⬇️", LEFT: "⬅️", RIGHT: "➡️" };
+      const queueHTML = botState.queue.length === 0
+        ? `<span class="text-slate-400 text-xs md:text-sm italic">Tap arrows on the D-Pad to program your route...</span>`
+        : botState.queue.map(d => `<span class="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded-md text-xs md:text-sm">${arrowIcons[d]}</span>`).join("");
+
+      const fbHTML = botState.feedback
+        ? `<div class="mt-3 p-3 rounded-xl text-center font-extrabold text-xs md:text-sm ${botState.feedback.ok ? "bg-emerald-100 text-emerald-900 border-2 border-emerald-400" : "bg-rose-100 text-rose-900 border-2 border-rose-400"}">${botState.feedback.text}</div>`
+        : "";
+
+      app.innerHTML = `
+        ${renderTopBar(true)}
+
+        <div class="bg-white rounded-2xl p-3.5 mb-3 shadow-sm border-2 border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg md:text-xl font-extrabold text-emerald-800">${lvl.title}</h1>
+            <p class="text-xs md:text-sm text-slate-600 font-medium">${lvl.hint}</p>
+          </div>
+          <span class="bg-amber-100 text-amber-900 font-extrabold px-3 py-1 rounded-xl text-xs md:text-sm">
+            Steps: ${botState.queue.length} / ${lvl.maxCommands}
+          </span>
+        </div>
+
+        <div class="grid md:grid-cols-12 gap-4 items-start">
+          <!-- 12x12 Cyber Grid -->
+          <div class="md:col-span-7 bg-slate-950 p-3 md:p-4 rounded-3xl shadow-xl border-4 border-emerald-500">
+            <div class="grid grid-cols-12 gap-0.5 md:gap-1 max-w-[440px] mx-auto">
+              ${gridHTML}
+            </div>
+            ${fbHTML}
+          </div>
+
+          <!-- iPad Touch D-Pad + Program Queue -->
+          <div class="md:col-span-5 bg-white p-4 rounded-3xl shadow-lg border-2 border-emerald-200">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+              1. Tap D-Pad to Add Steps
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 max-w-[240px] mx-auto mb-4">
+              <div></div>
+              <button type="button" tabindex="-1" onclick="addMove('UP')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3.5 rounded-2xl shadow border-b-4 border-emerald-700">⬆️</button>
+              <div></div>
+
+              <button type="button" tabindex="-1" onclick="addMove('LEFT')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3.5 rounded-2xl shadow border-b-4 border-emerald-700">⬅️</button>
+              <button type="button" tabindex="-1" onclick="undoMove()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 font-extrabold text-xs py-3.5 rounded-2xl shadow">↩️ UNDO</button>
+              <button type="button" tabindex="-1" onclick="addMove('RIGHT')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3.5 rounded-2xl shadow border-b-4 border-emerald-700">➡️</button>
+
+              <div></div>
+              <button type="button" tabindex="-1" onclick="addMove('DOWN')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-2xl py-3.5 rounded-2xl shadow border-b-4 border-emerald-700">⬇️</button>
+              <div></div>
+            </div>
+
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+              2. Command Queue
+            </div>
+            <div class="min-h-[68px] max-h-[120px] overflow-y-auto bg-slate-900 rounded-2xl p-2.5 flex flex-wrap gap-1.5 items-center mb-4">
+              ${queueHTML}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" tabindex="-1" onclick="runProgram()" class="bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-950 font-black text-base md:text-lg py-3.5 rounded-2xl shadow-md border-b-4 border-amber-600">
+                ▶️ RUN CODE
+              </button>
+              <button type="button" tabindex="-1" onclick="clearQueue()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 font-extrabold text-base py-3.5 rounded-2xl">
+                🗑️ Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== KEYBOARD SUPPORT FOR LAPTOPS & IPAD KEYBOARDS ====================
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+
+      if (botState.showingGuide && session && !botState.gameOver && !botState.done) {
+        if (e.code === "Space" || e.key === "Enter") {
+          e.preventDefault();
+          beginFromGuide();
+        }
+        return;
+      }
+
+      if (!session || botState.gameOver || botState.done || botState.running) return;
+
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        e.preventDefault();
+        addMove("UP");
+      } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        addMove("DOWN");
+      } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+        e.preventDefault();
+        addMove("LEFT");
+      } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+        e.preventDefault();
+        addMove("RIGHT");
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        undoMove();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        runProgram();
+      }
+    });
+
+    function renderApp() {
+      if (!session) {
+        renderLoginScreen();
+      } else if (botState.gameOver || botState.done) {
+        renderMaze();
+      } else if (botState.showingGuide) {
+        renderVisualGuide();
+      } else {
+        initLevel(botState.levelIdx);
+      }
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
